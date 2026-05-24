@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spin the Wheel</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at top, #1b1b2f, #0f0f1a);
+      color: white;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 15px;
+      text-align: center;
+    }
+
+    /* MAIN LAYOUT */
+    .container {
+      display: flex;
+      gap: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    /* PANEL */
+    .panel {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 15px;
+      width: 280px;
+      text-align: center;
+    }
+
+    textarea {
+      width: 100%;
+      height: 140px;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      resize: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ff4d6d, #ff8a00);
+      color: white;
+      font-weight: bold;
+    }
+
+    /* WHEEL AREA */
+    .wheel-container {
+      position: relative;
+      width: 320px;
+      height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .center-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-bottom: 25px solid #ff4d6d;
+      filter: drop-shadow(0 0 6px #ff4d6d);
+      z-index: 10;
+    }
+
+    /* WHEEL */
+    canvas {
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      transition: transform 5s cubic-bezier(0.12, 0.85, 0.2, 1);
+      box-shadow: 0 0 25px rgba(255, 77, 109, 0.4);
+    }
+
+    /* POPUP */
+    #overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      z-index: 999;
+    }
+
+    .card {
+      background: linear-gradient(135deg, #ff4d6d, #ff8a00);
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      animation: pop 0.4s ease;
+    }
+
+    .arrow {
+      position: absolute;
+      right: 242px;
+      bottom: 230px;
+    }
+
+
+    @keyframes pop {
+      from {
+        transform: scale(0.5);
+      }
+
+      to {
+        transform: scale(1);
+      }
+    }
+
+    /* EMOJIS */
+    .emoji {
+      position: fixed;
+      font-size: 22px;
+      animation: floatUp 2.5s linear forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(-120vh);
+        opacity: 0;
+      }
+    }
+
+    /* 🔥 RESPONSIVE DESIGN */
+    @media (max-width: 768px) {
+
+      .container {
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .panel {
+        width: 100%;
+        max-width: 350px;
+      }
+
+      .wheel-container {
+        width: 260px;
+        height: 260px;
+      }
+
+      canvas {
+        width: 260px;
+        height: 260px;
+      }
+
+      .center-pointer {
+        border-bottom: 22px solid #ff4d6d;
+      }
+
+      .arrow {
+        position: absolute;
+        right: 52px;
+        bottom: 189px;
+      }
+
+    }
+
+    @media (max-width: 480px) {
+
+      h1 {
+        font-size: 20px;
+      }
+
+      .panel {
+        padding: 15px;
+      }
+
+      textarea {
+        height: 120px;
+      }
+
+      button {
+        font-size: 14px;
+      }
+
+      .wheel-container {
+        width: 240px;
+        height: 240px;
+      }
+
+      canvas {
+        width: 240px;
+        height: 240px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>🎡 Spin the Wheel</h1>
+
+  <div class="arrow">⬅</div>
+
+  <div class="container">
+
+    <div class="panel">
+      <textarea id="inputNames" placeholder="Type name then ENTER..."></textarea>
+      <button onclick="spin()">SPIN 🎯</button>
+    </div>
+
+    <div class="wheel-container">
+      <div class="center-pointer"></div>
+      <canvas id="wheel" width="320" height="320"></canvas>
+    </div>
+
+  </div>
+
+  <div id="overlay">
+    <div class="card">
+      <h2>🎉 WINNER!</h2>
+      <p id="winnerText"></p>
+    </div>
+  </div>
+
+  <!-- AUDIO -->
+  <audio id="spinSound" src="Lucky wheel spin sound effect.mp3"></audio>
+  <audio id="winSound" src="Victory Sound Effect.mp3"></audio>
+
+  <script>
+    let names = [];
+    let canvas = document.getElementById("wheel");
+    let ctx = canvas.getContext("2d");
+
+    let rotation = 0;
+
+    let spinSound = document.getElementById("spinSound");
+    let winSound = document.getElementById("winSound");
+
+    document.getElementById("inputNames").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        let val = this.value.trim();
+        if (val) {
+          names.push(val);
+          this.value = "";
+          draw();
+        }
+      }
+    });
+
+    function draw() {
+      ctx.clearRect(0, 0, 320, 320);
+      if (names.length === 0) return;
+
+      let total = names.length;
+      let arc = (2 * Math.PI) / total;
+
+      for (let i = 0; i < total; i++) {
+        let start = i * arc;
+
+        ctx.beginPath();
+        ctx.fillStyle = `hsl(${i * 360 / total},85%,60%)`;
+        ctx.moveTo(160, 160);
+        ctx.arc(160, 160, 160, start, start + arc);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(160, 160);
+        ctx.rotate(start + arc / 2);
+        ctx.fillStyle = "white";
+        ctx.font = "bold 14px Arial";
+        ctx.textAlign = "right";
+        ctx.fillText(names[i], 150, 5);
+        ctx.restore();
+      }
+    }
+
+    function spin() {
+      if (names.length === 0) return;
+
+      spinSound.currentTime = 0;
+      spinSound.play();
+
+      let total = names.length;
+
+      let extraSpins = 8 * 360;
+      let randomDeg = Math.random() * 360;
+
+      rotation += extraSpins + randomDeg;
+
+      canvas.style.transform = `rotate(${rotation}deg)`;
+
+      setTimeout(() => {
+
+        spinSound.pause();
+
+        let normalized = rotation % 360;
+        let pointerAngle = (360 - normalized) % 360;
+
+        let arcSize = 360 / total;
+        let winnerIndex = Math.floor(pointerAngle / arcSize);
+
+        let winner = names[winnerIndex];
+
+        document.getElementById("winnerText").innerText = winner;
+        document.getElementById("overlay").style.display = "flex";
+
+        winSound.currentTime = 0;
+        winSound.play();
+
+        emojis();
+
+        setTimeout(() => {
+          document.getElementById("overlay").style.display = "none";
+        }, 3000);
+
+      }, 5200);
+    }
+
+    function emojis() {
+      const list = ["🎉", "🔥", "💖", "✨", "🎊", "😍"];
+
+      for (let i = 0; i < 20; i++) {
+        let span = document.createElement("div");
+        span.className = "emoji";
+        span.innerText = list[Math.floor(Math.random() * list.length)];
+        span.style.left = Math.random() * 100 + "vw";
+        span.style.top = "100vh";
+        document.body.appendChild(span);
+
+        setTimeout(() => span.remove(), 2500);
+      }
+    }
+
+    draw();
+  </script>
+
+</body>
+
+</html>
