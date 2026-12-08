@@ -1,375 +1,440 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Spin the Wheel</title>
-
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
-    }
-
-    body {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at top, #1b1b2f, #0f0f1a);
-      color: white;
-      padding: 20px;
-    }
-
-    h1 {
-      margin-bottom: 15px;
-      text-align: center;
-    }
-
-    /* MAIN LAYOUT */
-    .container {
-      display: flex;
-      gap: 30px;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      width: 100%;
-      max-width: 900px;
-    }
-
-    /* PANEL */
-    .panel {
-      background: rgba(255, 255, 255, 0.06);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 20px;
-      border-radius: 15px;
-      width: 280px;
-      text-align: center;
-    }
-
-    textarea {
-      width: 100%;
-      height: 140px;
-      padding: 10px;
-      border-radius: 10px;
-      border: none;
-      outline: none;
-      resize: none;
-    }
-
-    button {
-      width: 100%;
-      padding: 12px;
-      margin-top: 10px;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-      background: linear-gradient(135deg, #ff4d6d, #ff8a00);
-      color: white;
-      font-weight: bold;
-    }
-
-    /* WHEEL AREA */
-    .wheel-container {
-      position: relative;
-      width: 320px;
-      height: 320px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .center-pointer {
-      position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-left: 12px solid transparent;
-      border-right: 12px solid transparent;
-      border-bottom: 25px solid #ff4d6d;
-      filter: drop-shadow(0 0 6px #ff4d6d);
-      z-index: 10;
-    }
-
-    /* WHEEL */
-    canvas {
-      width: 320px;
-      height: 320px;
-      border-radius: 50%;
-      transition: transform 5s cubic-bezier(0.12, 0.85, 0.2, 1);
-      box-shadow: 0 0 25px rgba(255, 77, 109, 0.4);
-    }
-
-    /* POPUP */
-    #overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      background: rgba(0, 0, 0, 0.6);
-      backdrop-filter: blur(8px);
-      z-index: 999;
-    }
-
-    .card {
-      background: linear-gradient(135deg, #ff4d6d, #ff8a00);
-      padding: 30px;
-      border-radius: 20px;
-      text-align: center;
-      animation: pop 0.4s ease;
-    }
-
-    .arrow {
-      position: absolute;
-      right: 242px;
-      bottom: 230px;
-    }
-
-
-    @keyframes pop {
-      from {
-        transform: scale(0.5);
+  <meta name="theme-color" content="#07120c">
+  <meta name="description" content="A clean and responsive random name picker. Add participants and spin the wheel to choose a winner.">
+  <title>WHITE SpinWheel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    (() => {
+      try {
+        const savedTheme = localStorage.getItem("white-spinwheel-theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          document.documentElement.dataset.theme = savedTheme;
+          const themeMeta = document.querySelector('meta[name="theme-color"]');
+          if (themeMeta) themeMeta.setAttribute("content", savedTheme === "light" ? "#f3f8f4" : "#07120c");
+        }
+      } catch (_) {
+        // The app still works when browser storage is unavailable.
       }
-
-      to {
-        transform: scale(1);
-      }
-    }
-
-    /* EMOJIS */
-    .emoji {
-      position: fixed;
-      font-size: 22px;
-      animation: floatUp 2.5s linear forwards;
-    }
-
-    @keyframes floatUp {
-      0% {
-        transform: translateY(0);
-        opacity: 1;
-      }
-
-      100% {
-        transform: translateY(-120vh);
-        opacity: 0;
-      }
-    }
-
-    /* 🔥 RESPONSIVE DESIGN */
-    @media (max-width: 768px) {
-
-      .container {
-        flex-direction: column;
-        gap: 20px;
-      }
-
-      .panel {
-        width: 100%;
-        max-width: 350px;
-      }
-
-      .wheel-container {
-        width: 260px;
-        height: 260px;
-      }
-
-      canvas {
-        width: 260px;
-        height: 260px;
-      }
-
-      .center-pointer {
-        border-bottom: 22px solid #ff4d6d;
-      }
-
-      .arrow {
-        position: absolute;
-        right: 52px;
-        bottom: 189px;
-      }
-
-    }
-
-    @media (max-width: 480px) {
-
-      h1 {
-        font-size: 20px;
-      }
-
-      .panel {
-        padding: 15px;
-      }
-
-      textarea {
-        height: 120px;
-      }
-
-      button {
-        font-size: 14px;
-      }
-
-      .wheel-container {
-        width: 240px;
-        height: 240px;
-      }
-
-      canvas {
-        width: 240px;
-        height: 240px;
-      }
-    }
-  </style>
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
 
-  <h1>🎡 Spin the Wheel</h1>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="WHITE SpinWheel home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="brand-copy">
+          <strong>WHITE<span>SPIN</span></strong>
+          <small>RANDOM PICKER</small>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <div class="topbar-status"><span class="status-indicator"></span> READY TO SPIN</div>
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to light mode" title="Switch to light mode">
+          <span class="theme-toggle-icon" id="themeToggleIcon" aria-hidden="true">☀</span>
+          <span class="theme-toggle-label" id="themeToggleLabel">Light mode</span>
+        </button>
+      </div>
+    </header>
 
-  <div class="arrow">⬅</div>
+    <main id="top">
+      <section class="intro" aria-labelledby="page-title">
+        <div class="eyebrow"><span class="eyebrow-line"></span> FAIR PICKS. FUN MOMENTS.</div>
+        <h1 id="page-title">Let the wheel<br><span>make the choice.</span></h1>
+        <p>Add your names, give the wheel a spin, and let chance select the winner.</p>
+      </section>
 
-  <div class="container">
+      <section class="workspace" aria-label="Spin wheel workspace">
+        <aside class="panel participants-panel" aria-labelledby="participants-title">
+          <div class="panel-heading">
+            <div>
+              <span class="section-kicker">STEP 01</span>
+              <h2 id="participants-title">Participants</h2>
+              <p class="panel-description">Add the names you want to include in the draw.</p>
+            </div>
+            <span class="count-badge" id="nameCount" aria-live="polite">0 <small>NAMES</small></span>
+          </div>
 
-    <div class="panel">
-      <textarea id="inputNames" placeholder="Type name then ENTER..."></textarea>
-      <button onclick="spin()">SPIN 🎯</button>
-    </div>
+          <label class="field-label" for="inputNames">NAME LIST</label>
+          <textarea id="inputNames" rows="5" placeholder="Type or paste names here...&#10;One name per line" aria-describedby="inputHint"></textarea>
+          <div class="field-hint" id="inputHint"><span class="hint-icon">↵</span> Put each name on a new line.</div>
 
-    <div class="wheel-container">
-      <div class="center-pointer"></div>
-      <canvas id="wheel" width="320" height="320"></canvas>
-    </div>
+          <button class="button button-secondary add-button" id="addNamesButton" type="button">
+            <span class="button-icon" aria-hidden="true">＋</span> Add participants
+          </button>
 
+          <div class="list-heading">
+            <span>YOUR NAME LIST</span>
+            <button class="text-button" id="clearNamesButton" type="button" disabled>Clear all</button>
+          </div>
+          <div class="participant-list" id="participantList">
+            <div class="empty-list" id="emptyList">
+              <span class="empty-list-icon" aria-hidden="true">＋</span>
+              <span>Your list is empty</span>
+              <small>Add names above to get started.</small>
+            </div>
+          </div>
+          <p class="panel-footnote"><span aria-hidden="true">✦</span> Every participant gets one slice on the wheel.</p>
+        </aside>
+
+        <section class="panel wheel-panel" aria-labelledby="wheel-title">
+          <div class="wheel-panel-heading">
+            <div>
+              <span class="section-kicker">STEP 02</span>
+              <h2 id="wheel-title">The lucky wheel</h2>
+            </div>
+            <span class="random-tag"><span></span> RANDOMIZED</span>
+          </div>
+
+          <div class="wheel-stage">
+            <div class="wheel-glow" aria-hidden="true"></div>
+            <div class="pointer" aria-hidden="true"><span></span></div>
+            <div class="wheel-frame">
+              <canvas id="wheel" width="640" height="640" role="img" aria-label="Random selection wheel. Add participants to populate the wheel."></canvas>
+              <div class="wheel-empty" id="wheelEmpty">
+                <span class="wheel-empty-icon" aria-hidden="true">✳</span>
+                <strong>Your wheel awaits</strong>
+                <small>Add participants to begin</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="wheel-footer">
+            <p id="wheelStatus" class="wheel-status" aria-live="polite">Add at least one name to get started.</p>
+            <button class="button button-primary spin-button" id="spinButton" type="button" disabled>
+              <span class="spin-button-icon" aria-hidden="true">↻</span>
+              <span id="spinButtonText">SPIN THE WHEEL</span>
+            </button>
+            <p class="spin-caption">Good luck to everyone!</p>
+          </div>
+        </section>
+      </section>
+
+      <footer class="page-footer">
+        <span>WHITE SPINWHEEL</span>
+        <span>Make every pick a little more exciting.</span>
+      </footer>
+    </main>
   </div>
 
-  <div id="overlay">
-    <div class="card">
-      <h2>🎉 WINNER!</h2>
-      <p id="winnerText"></p>
+  <div id="overlay" class="winner-overlay" aria-hidden="true">
+    <div class="winner-card" role="dialog" aria-modal="true" aria-labelledby="winnerTitle" aria-describedby="winnerText">
+      <button class="modal-close" id="closeWinnerButton" type="button" aria-label="Close winner dialog">×</button>
+      <div class="winner-confetti" aria-hidden="true">✦</div>
+      <span class="winner-eyebrow">THE WHEEL HAS SPOKEN</span>
+      <h2 id="winnerTitle">We have a winner!</h2>
+      <p class="winner-subtitle">And the lucky one is...</p>
+      <div class="winner-name-wrap"><p id="winnerText"></p></div>
+      <button class="button button-primary winner-done" id="winnerDoneButton" type="button">Awesome!</button>
     </div>
   </div>
 
-  <!-- AUDIO -->
-  <audio id="spinSound" src="Lucky wheel spin sound effect.mp3"></audio>
-  <audio id="winSound" src="Victory Sound Effect.mp3"></audio>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <audio id="spinSound" src="Lucky wheel spin sound effect.mp3" preload="auto"></audio>
+  <audio id="winSound" src="Victory Sound Effect.mp3" preload="auto"></audio>
 
   <script>
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const inputNames = document.getElementById("inputNames");
+    const participantList = document.getElementById("participantList");
+    const nameCount = document.getElementById("nameCount");
+    const spinButton = document.getElementById("spinButton");
+    const spinButtonText = document.getElementById("spinButtonText");
+    const wheelStatus = document.getElementById("wheelStatus");
+    const wheelEmpty = document.getElementById("wheelEmpty");
+    const overlay = document.getElementById("overlay");
+    const spinSound = document.getElementById("spinSound");
+    const winSound = document.getElementById("winSound");
+    const themeToggle = document.getElementById("themeToggle");
+    const themeToggleIcon = document.getElementById("themeToggleIcon");
+    const themeToggleLabel = document.getElementById("themeToggleLabel");
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+
     let names = [];
-    let canvas = document.getElementById("wheel");
-    let ctx = canvas.getContext("2d");
-
     let rotation = 0;
+    let isSpinning = false;
+    let spinTimer = null;
+    let winnerTimer = null;
+    let toastTimer = null;
 
-    let spinSound = document.getElementById("spinSound");
-    let winSound = document.getElementById("winSound");
+    const COLORS = ["#f5bd4f", "#e68b42", "#d96555", "#a95b70", "#795b91", "#5676a7", "#398d91", "#54a77e"];
 
-    document.getElementById("inputNames").addEventListener("keydown", function (e) {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        let val = this.value.trim();
-        if (val) {
-          names.push(val);
-          this.value = "";
-          draw();
+    function applyTheme(theme, persist = true) {
+      const nextTheme = theme === "light" ? "light" : "dark";
+      document.documentElement.dataset.theme = nextTheme;
+      const isDark = nextTheme === "dark";
+      themeToggle.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+      themeToggle.setAttribute("title", `Switch to ${isDark ? "light" : "dark"} mode`);
+      themeToggleIcon.textContent = isDark ? "☀" : "☾";
+      themeToggleLabel.textContent = isDark ? "Light mode" : "Dark mode";
+      themeColorMeta.setAttribute("content", isDark ? "#07120c" : "#f3f8f4");
+
+      if (persist) {
+        try {
+          localStorage.setItem("white-spinwheel-theme", nextTheme);
+        } catch (_) {
+          // Theme switching remains available for this page session.
         }
       }
-    });
 
-    function draw() {
-      ctx.clearRect(0, 0, 320, 320);
-      if (names.length === 0) return;
+      drawWheel();
+    }
 
-      let total = names.length;
-      let arc = (2 * Math.PI) / total;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
+    }
 
-      for (let i = 0; i < total; i++) {
-        let start = i * arc;
+    function addNames() {
+      if (isSpinning) return;
+      const incoming = inputNames.value
+        .split(/[\n,;]+/)
+        .map(name => name.trim())
+        .filter(Boolean);
 
-        ctx.beginPath();
-        ctx.fillStyle = `hsl(${i * 360 / total},85%,60%)`;
-        ctx.moveTo(160, 160);
-        ctx.arc(160, 160, 160, start, start + arc);
-        ctx.fill();
-
-        ctx.save();
-        ctx.translate(160, 160);
-        ctx.rotate(start + arc / 2);
-        ctx.fillStyle = "white";
-        ctx.font = "bold 14px Arial";
-        ctx.textAlign = "right";
-        ctx.fillText(names[i], 150, 5);
-        ctx.restore();
+      if (!incoming.length) {
+        showToast("Enter at least one name first.");
+        inputNames.focus();
+        return;
       }
+
+      names.push(...incoming);
+      inputNames.value = "";
+      updateInterface();
+      showToast(`${incoming.length} participant${incoming.length === 1 ? "" : "s"} added.`);
+    }
+
+    function removeName(index) {
+      if (isSpinning) return;
+      names.splice(index, 1);
+      updateInterface();
+    }
+
+    function clearNames() {
+      if (isSpinning || !names.length) return;
+      names = [];
+      rotation = 0;
+      canvas.style.transform = "rotate(0deg)";
+      updateInterface();
+      showToast("All participants cleared.");
+    }
+
+    function updateInterface() {
+      const count = names.length;
+      nameCount.innerHTML = `${count} <small>${count === 1 ? "NAME" : "NAMES"}</small>`;
+      spinButton.disabled = count === 0 || isSpinning;
+      document.getElementById("clearNamesButton").disabled = count === 0 || isSpinning;
+      wheelEmpty.classList.toggle("hidden", count > 0);
+      wheelStatus.textContent = count === 0
+        ? "Add at least one name to get started."
+        : `${count} ${count === 1 ? "participant is" : "participants are"} ready to be picked.`;
+
+      if (!count) {
+        participantList.innerHTML = "";
+        const empty = document.createElement("div");
+        empty.className = "empty-list";
+        empty.innerHTML = '<span class="empty-list-icon" aria-hidden="true">＋</span><span>Your list is empty</span><small>Add names above to get started.</small>';
+        participantList.appendChild(empty);
+      } else {
+        participantList.innerHTML = "";
+        names.forEach((name, index) => {
+          const item = document.createElement("div");
+          item.className = "participant-item";
+          const number = document.createElement("span");
+          number.className = "participant-number";
+          number.textContent = String(index + 1).padStart(2, "0");
+          const label = document.createElement("span");
+          label.className = "participant-name";
+          label.textContent = name;
+          const remove = document.createElement("button");
+          remove.className = "remove-participant";
+          remove.type = "button";
+          remove.textContent = "×";
+          remove.setAttribute("aria-label", `Remove ${name}`);
+          remove.addEventListener("click", () => removeName(index));
+          item.append(number, label, remove);
+          participantList.appendChild(item);
+        });
+      }
+      drawWheel();
+    }
+
+    function drawWheel() {
+      const size = 320;
+      const center = size / 2;
+      const radius = 154;
+      ctx.setTransform(2, 0, 0, 2, 0, 0);
+      ctx.clearRect(0, 0, size, size);
+      const themeStyles = getComputedStyle(document.documentElement);
+      const hubColor = themeStyles.getPropertyValue("--surface-strong").trim() || "#102016";
+      const accentColor = themeStyles.getPropertyValue("--accent").trim() || "#45dc81";
+      const wheelStroke = themeStyles.getPropertyValue("--wheel-stroke").trim() || "rgba(255,255,255,.72)";
+
+      if (!names.length) return;
+
+      const arc = (Math.PI * 2) / names.length;
+      names.forEach((name, index) => {
+        const start = index * arc - Math.PI / 2;
+        const end = start + arc;
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.arc(center, center, radius, start, end);
+        ctx.closePath();
+        ctx.fillStyle = COLORS[index % COLORS.length];
+        ctx.fill();
+        ctx.strokeStyle = wheelStroke;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        if (names.length <= 40) {
+          ctx.save();
+          ctx.translate(center, center);
+          ctx.rotate(start + arc / 2);
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          const fontSize = Math.max(8, Math.min(14, 17 - names.length * 0.22));
+          ctx.font = `700 ${fontSize}px 'DM Sans', Arial, sans-serif`;
+          ctx.fillStyle = "#ffffff";
+          const displayName = name.length > 22 ? `${name.slice(0, 20)}…` : name;
+          ctx.shadowColor = "rgba(0,0,0,.28)";
+          ctx.shadowBlur = 3;
+          ctx.fillText(displayName, radius - 13, 1, radius - 30);
+          ctx.restore();
+        }
+      });
+
+      ctx.beginPath();
+      ctx.arc(center, center, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = wheelStroke;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(center, center, 25, 0, Math.PI * 2);
+      ctx.fillStyle = hubColor;
+      ctx.fill();
+      ctx.strokeStyle = wheelStroke;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(center, center, 7, 0, Math.PI * 2);
+      ctx.fillStyle = accentColor;
+      ctx.fill();
     }
 
     function spin() {
-      if (names.length === 0) return;
+      if (!names.length || isSpinning) return;
+      isSpinning = true;
+      spinButton.disabled = true;
+      document.getElementById("clearNamesButton").disabled = true;
+      spinButton.classList.add("is-spinning");
+      spinButtonText.textContent = "SPINNING...";
+      wheelStatus.textContent = "The wheel is choosing a winner...";
 
-      spinSound.currentTime = 2;
-      spinSound.play();
+      try {
+        spinSound.currentTime = 3.3;
+        const soundPromise = spinSound.play();
+        if (soundPromise && typeof soundPromise.catch === "function") soundPromise.catch(() => {});
+      } catch (_) {}
 
-      let total = names.length;
-
-      let extraSpins = 8 * 360;
-      let randomDeg = Math.random() * 360;
-
+      const extraSpins = 8 * 360;
+      const randomDeg = Math.random() * 360;
       rotation += extraSpins + randomDeg;
-
       canvas.style.transform = `rotate(${rotation}deg)`;
 
-      setTimeout(() => {
-
+      clearTimeout(spinTimer);
+      spinTimer = setTimeout(() => {
         spinSound.pause();
+        isSpinning = false;
+        spinButton.classList.remove("is-spinning");
+        spinButtonText.textContent = "SPIN AGAIN";
+        spinButton.disabled = names.length === 0;
+        document.getElementById("clearNamesButton").disabled = names.length === 0;
 
-        let normalized = rotation % 360;
-        let pointerAngle = (360 - normalized) % 360;
+        const normalized = ((rotation % 360) + 360) % 360;
+        const pointerAngle = ((360 - normalized) % 360 + 360) % 360;
+        const arcSize = 360 / names.length;
+        const winnerIndex = Math.floor(pointerAngle / arcSize) % names.length;
+        const winner = names[winnerIndex];
 
-        let arcSize = 360 / total;
-        let winnerIndex = Math.floor(pointerAngle / arcSize);
+        document.getElementById("winnerText").textContent = winner;
+        openWinner();
+        wheelStatus.textContent = `${winner} was selected. Spin again for another pick.`;
 
-        let winner = names[winnerIndex];
-
-        document.getElementById("winnerText").innerText = winner;
-        document.getElementById("overlay").style.display = "flex";
-
-        winSound.currentTime = 0;
-        winSound.play();
-
-        emojis();
-
-        setTimeout(() => {
-          document.getElementById("overlay").style.display = "none";
-        }, 3000);
-
-      }, 5200);
+        try {
+          winSound.currentTime = 0;
+          const winPromise = winSound.play();
+          if (winPromise && typeof winPromise.catch === "function") winPromise.catch(() => {});
+        } catch (_) {}
+        celebrate();
+      }, 5250);
     }
 
-    function emojis() {
-      const list = ["🎉", "🔥", "💖", "✨", "🎊", "😍"];
+    function openWinner() {
+      clearTimeout(winnerTimer);
+      overlay.classList.add("visible");
+      overlay.setAttribute("aria-hidden", "false");
+      document.getElementById("winnerDoneButton").focus();
+      winnerTimer = setTimeout(closeWinner, 5200);
+    }
 
-      for (let i = 0; i < 20; i++) {
-        let span = document.createElement("div");
-        span.className = "emoji";
-        span.innerText = list[Math.floor(Math.random() * list.length)];
-        span.style.left = Math.random() * 100 + "vw";
-        span.style.top = "100vh";
-        document.body.appendChild(span);
+    function closeWinner() {
+      clearTimeout(winnerTimer);
+      overlay.classList.remove("visible");
+      overlay.setAttribute("aria-hidden", "true");
+    }
 
-        setTimeout(() => span.remove(), 2500);
+    function celebrate() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const symbols = ["✦", "✧", "✺", "✳", "＋"];
+      for (let i = 0; i < 24; i++) {
+        const particle = document.createElement("span");
+        particle.className = "celebration-particle";
+        particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        particle.style.left = `${Math.random() * 100}vw`;
+        particle.style.setProperty("--drift", `${(Math.random() - 0.5) * 160}px`);
+        particle.style.animationDelay = `${Math.random() * 0.5}s`;
+        document.body.appendChild(particle);
+        setTimeout(() => particle.remove(), 3000);
       }
     }
 
-    draw();
+    themeToggle.addEventListener("click", () => {
+      const currentTheme = document.documentElement.dataset.theme || "dark";
+      applyTheme(currentTheme === "dark" ? "light" : "dark");
+    });
+    applyTheme(document.documentElement.dataset.theme || "dark", false);
+
+    document.getElementById("addNamesButton").addEventListener("click", addNames);
+    document.getElementById("clearNamesButton").addEventListener("click", clearNames);
+    spinButton.addEventListener("click", spin);
+    document.getElementById("closeWinnerButton").addEventListener("click", closeWinner);
+    document.getElementById("winnerDoneButton").addEventListener("click", closeWinner);
+    overlay.addEventListener("click", event => {
+      if (event.target === overlay) closeWinner();
+    });
+    inputNames.addEventListener("keydown", event => {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        addNames();
+      }
+    });
+
+    updateInterface();
   </script>
-
 </body>
-
 </html>
